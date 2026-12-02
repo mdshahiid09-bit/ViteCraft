@@ -295,7 +295,7 @@ fun PreviewScreen(
                                 color = ElectricCyan
                             )
                             Text(
-                                text = "${node.size} • ${node.fontSize}" + if (node.text.isNotBlank()) " • "${node.text}"" else "",
+                                text = "${node.size} • ${node.fontSize}" + if (node.text.isNotBlank()) " • '${node.text}'" else "",
                                 fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
