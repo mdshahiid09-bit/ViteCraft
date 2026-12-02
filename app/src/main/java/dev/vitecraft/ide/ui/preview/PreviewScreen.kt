@@ -228,8 +228,7 @@ fun PreviewScreen(
                     Text("JS Console (${consoleLogs.size})", fontWeight = FontWeight.Bold, color = ElectricCyan)
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = {
-                        val allText = consoleLogs.joinToString("
-") { "[${it.timestamp}] ${it.level.uppercase()}: ${it.message}" }
+                        val allText = consoleLogs.joinToString("\n") { "[${it.timestamp}] ${it.level.uppercase()}: ${it.message}" }
                         clipboard.setText(AnnotatedString(allText))
                     }) { Text("Copy") }
                     TextButton(onClick = { consoleLogs = emptyList() }) { Text("Clear") }
