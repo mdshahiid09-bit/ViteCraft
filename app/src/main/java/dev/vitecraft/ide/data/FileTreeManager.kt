@@ -6,7 +6,7 @@ import java.io.File
 
 object FileTreeManager {
 
-    private val invalidNameRegex = Regex("[/\\:*?"<>|]")
+    private val invalidNameRegex = Regex("""[/\\:*?"<>|]""")
 
     fun isValidName(name: String): Boolean {
         val trimmed = name.trim()
@@ -25,7 +25,7 @@ object FileTreeManager {
         return children
             .sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() })
             .map { file ->
-                val rel = file.relativeTo(root).path.replace("\", "/")
+                val rel = file.relativeTo(root).path.replace('\\', '/')
                 FileNode(
                     file = file,
                     name = file.name,

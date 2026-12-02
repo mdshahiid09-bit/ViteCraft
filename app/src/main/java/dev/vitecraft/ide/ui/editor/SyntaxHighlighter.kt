@@ -10,21 +10,22 @@ import androidx.compose.ui.text.input.VisualTransformation
 
 class CodeSyntaxTransformation(private val extension: String) : VisualTransformation {
 
-    private val keywordColor = Color(0xFFC084FC)   // Violet
-    private val stringColor = Color(0xFF34D399)    // Emerald
-    private val tagColor = Color(0xFF00E5FF)       // Electric Cyan
-    private val numberColor = Color(0xFFFB923C)    // Amber
-    private val commentColor = Color(0xFF6B7280)   // Muted Slate
-    private val propColor = Color(0xFF60A5FA)      // Sky Blue
+    private val keywordColor = Color(0xFFC084FC)
+    private val stringColor = Color(0xFF34D399)
+    private val tagColor = Color(0xFF00E5FF)
+    private val numberColor = Color(0xFFFB923C)
+    private val commentColor = Color(0xFF6B7280)
+    private val propColor = Color(0xFF60A5FA)
 
     private val jsKeywords = Regex(
-        "\b(import|export|default|from|const|let|var|function|return|if|else|for|while|switch|case|break|async|await|try|catch|new|class|extends|interface|type|true|false|null|undefined)\b"
+        """\b(import|export|default|from|const|let|var|function|return|if|else|for|while|switch|case|break|async|await|try|catch|new|class|extends|interface|type|true|false|null|undefined)\b"""
     )
-    private val stringRegex = Regex("("([^"\\]|\\.)*"|'([^'\\]|\\.)*'|`([^`\\]|\\.)*`)")
-    private val commentRegex = Regex("(//[^\n]*|/\*[\s\S]*?\*/)")
-    private val tagRegex = Regex("(</?[A-Za-z][A-Za-z0-9._-]*)")
-    private val numberRegex = Regex("\b\d+(\.\d+)?\b")
-    private val jsonKeyRegex = Regex(""([^"]+)"\s*:")
+    private val stringRegex = Regex("""("([^"\\]|\\.)*"|'([^'\\]|\\.)*'|`([^`\\]|\\.)*`)""")
+    private val commentRegex = Regex("""(//[^\n]*|/\*[\s\S]*?\*/)""")
+    private val tagRegex = Regex("""(</?[A-Za-z][A-Za-z0-9._-]*)""")
+    private val numberRegex = Regex("""\b\d+(\.\d+)?\b""")
+    private val jsonKeyRegex = Regex(""""([^"]+)"\s*:""")
+    private val cssPropRegex = Regex("""([a-z-]+)\s*:""")
 
     override fun filter(text: AnnotatedString): TransformedText {
         val raw = text.text
@@ -46,7 +47,7 @@ class CodeSyntaxTransformation(private val extension: String) : VisualTransforma
                     numberRegex.findAll(raw).forEach {
                         addStyle(SpanStyle(color = numberColor), it.range.first, it.range.last + 1)
                     }
-                    Regex("([a-z-]+)\s*:").findAll(raw).forEach {
+                    cssPropRegex.findAll(raw).forEach {
                         addStyle(SpanStyle(color = propColor), it.range.first, it.range.last)
                     }
                     commentRegex.findAll(raw).forEach {

@@ -35,27 +35,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
-private val QuickSymbols = listOf("{", "}", "(", ")", "<", ">", "/", ";", "=>", "=", """, "'", "[", "]")
+private val QuickSymbols = listOf("{", "}", "(", ")", "<", ">", "/", ";", "=>", "=", "\"", "'", "[", "]")
 
 private val CodeSnippets = listOf(
     "useState" to "const [state, setState] = useState(null);",
-    "useEffect" to "useEffect(() => {
-  
-}, []);",
-    "rafce" to "import React from 'react';
-
-export default function Component() {
-  return (
-    <div className="p-4">
-      Hello
-    </div>
-  );
-}",
-    "div" to "<div className=""></div>",
+    "useEffect" to "useEffect(() => {\n  \n}, []);",
+    "rafce" to "import React from 'react';\n\nexport default function Component() {\n  return (\n    <div className=\"p-4\">\n      Hello\n    </div>\n  );\n}",
+    "div" to "<div className=\"\"></div>",
     "log" to "console.log();",
-    "map" to "{items.map((item) => (
-  <div key={item.id}>{item.name}</div>
-))}",
+    "map" to "{items.map((item) => (\n  <div key={item.id}>{item.name}</div>\n))}",
     "imp" to "import React from 'react';"
 )
 
@@ -88,7 +76,6 @@ fun EditorScreen(
         mutableStateOf(TextFieldValue(activeTab?.content ?: ""))
     }
 
-    // Keep textFieldValue synced when undo/redo/replace mutates activeTab.content externally
     LaunchedEffect(activeTab?.content) {
         if (activeTab != null && activeTab.content != textFieldValue.text) {
             textFieldValue = textFieldValue.copy(text = activeTab.content)
@@ -106,7 +93,7 @@ fun EditorScreen(
             return
         }
         val text = runCatching { file.readText() }.getOrDefault("")
-        val rel = file.relativeTo(projectDir).path.replace("\", "/")
+        val rel = file.relativeTo(projectDir).path.replace('\\', '/')
         openTabs = openTabs + EditorTab(file, rel, text, text)
         activeTabIndex = openTabs.lastIndex
     }
@@ -146,7 +133,6 @@ fun EditorScreen(
         updateActiveContent(updated)
     }
 
-    // Initial load: build tree & open src/App.jsx or src/App.tsx
     LaunchedEffect(projectDir) {
         fileTree = FileTreeManager.buildTree(projectDir)
         val defaultFile = listOf("src/App.jsx", "src/App.tsx", "index.html")
@@ -155,7 +141,6 @@ fun EditorScreen(
         if (defaultFile != null) openFile(defaultFile)
     }
 
-    // Debounced Auto-Save + Instant Localhost Live-Reload
     LaunchedEffect(activeTab?.content, settings.autoSave) {
         if (settings.autoSave && activeTab != null && activeTab.isDirty) {
             delay(900)
@@ -200,7 +185,7 @@ fun EditorScreen(
                                 if (tab.file.absolutePath == target.absolutePath) {
                                     tab.copy(
                                         file = renamed,
-                                        relativePath = renamed.relativeTo(projectDir).path.replace("\", "/")
+                                        relativePath = renamed.relativeTo(projectDir).path.replace('\\', '/')
                                     )
                                 } else tab
                             }
@@ -324,7 +309,6 @@ fun EditorScreen(
                     .padding(padding)
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                // Multi-Tab Strip
                 if (openTabs.isNotEmpty()) {
                     Row(
                         modifier = Modifier
@@ -373,7 +357,6 @@ fun EditorScreen(
                     }
                 }
 
-                // Find & Replace Bar
                 if (showFindBar && activeTab != null) {
                     val matchCount = if (findQuery.isNotEmpty()) {
                         Regex(Regex.escape(findQuery), RegexOption.IGNORE_CASE)
@@ -414,7 +397,6 @@ fun EditorScreen(
                     }
                 }
 
-                // Main Code Editor Area (Synchronized Line Numbers + Syntax Highlighting)
                 if (activeTab == null) {
                     Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -429,8 +411,7 @@ fun EditorScreen(
                     val vScroll = rememberScrollState()
                     val hScroll = rememberScrollState()
                     val lineCount = remember(textFieldValue.text) {
-                        textFieldValue.text.count { it == '
-' } + 1
+                        textFieldValue.text.count { it == '\n' } + 1
                     }
                     val syntaxVisual = remember(activeTab.file.extension) {
                         CodeSyntaxTransformation(activeTab.file.extension)
@@ -444,7 +425,6 @@ fun EditorScreen(
                             .verticalScroll(vScroll)
                             .padding(vertical = 8.dp)
                     ) {
-                        // Line Numbers Gutter
                         Column(
                             modifier = Modifier
                                 .width(44.dp)
@@ -462,7 +442,6 @@ fun EditorScreen(
                             }
                         }
 
-                        // Code Field with Auto-Indent & Bracket Auto-Close
                         val editorModifier = if (settings.wordWrap) {
                             Modifier.weight(1f).padding(end = 12.dp)
                         } else {
@@ -493,7 +472,6 @@ fun EditorScreen(
                     }
                 }
 
-                // Optional 1-Tap Snippets Bar
                 if (showSnippets) {
                     Row(
                         modifier = Modifier
@@ -512,7 +490,6 @@ fun EditorScreen(
                     }
                 }
 
-                // Bottom Quick-Symbol Bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -541,7 +518,6 @@ fun EditorScreen(
         }
     }
 
-    // Unsaved Tab Close Warning
     pendingCloseTabIndex?.let { idx ->
         val tab = openTabs.getOrNull(idx)
         AlertDialog(
@@ -566,7 +542,6 @@ fun EditorScreen(
         )
     }
 
-    // Unsaved Project Exit Warning
     if (showExitUnsavedDialog) {
         AlertDialog(
             onDismissRequest = { showExitUnsavedDialog = false },
@@ -601,13 +576,10 @@ private fun applyAutoIndentAndBrackets(
     if (cursor <= 0 || cursor > newText.length) return newValue
     val inserted = newText[cursor - 1]
 
-    // Auto-indent on Enter
-    if (inserted == '
-') {
+    if (inserted == '\n') {
         val beforeNewline = newText.substring(0, cursor - 1)
-        val lastLine = beforeNewline.substringAfterLast('
-')
-        val baseIndent = lastLine.takeWhile { it == ' ' || it == '	' }
+        val lastLine = beforeNewline.substringAfterLast('\n')
+        val baseIndent = lastLine.takeWhile { it == ' ' || it == '\t' }
         val extra = if (lastLine.trimEnd().endsWith("{") || lastLine.trimEnd().endsWith("(")) {
             " ".repeat(tabSize)
         } else ""
@@ -618,13 +590,12 @@ private fun applyAutoIndentAndBrackets(
         }
     }
 
-    // Bracket & Quote Auto-Close
     val closing = when (inserted) {
         '{' -> '}'
         '(' -> ')'
         '[' -> ']'
         '"' -> '"'
-        ''' -> '''
+        '\'' -> '\''
         else -> null
     }
     if (closing != null) {

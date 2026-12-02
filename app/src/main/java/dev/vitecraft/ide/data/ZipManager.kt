@@ -17,7 +17,7 @@ object ZipManager {
                 ZipOutputStream(outputStream).use { zos ->
                     sourceDir.walkTopDown().forEach { file ->
                         if (file == sourceDir) return@forEach
-                        val rel = file.relativeTo(sourceDir).path.replace("\", "/")
+                        val rel = file.relativeTo(sourceDir).path.replace('\\', '/')
                         if (file.isDirectory) {
                             zos.putNextEntry(ZipEntry("$rel/"))
                             zos.closeEntry()
